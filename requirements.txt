@@ -1,0 +1,26 @@
+# Deep learning
+torch>=2.1
+torchvision>=0.16
+ultralytics>=8.3
+
+# Traitement d'image & augmentations
+opencv-python>=4.8
+albumentations>=1.4
+Pillow>=10.0
+
+# Données & visualisation
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+seaborn>=0.13
+tqdm>=4.66
+pyyaml>=6.0
+
+# Suivi des expériences
+tensorboard>=2.14
+
+# Notebooks
+jupyter>=1.0
+
+# Démo
+streamlit>=1.30

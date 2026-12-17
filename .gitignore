@@ -1,0 +1,34 @@
+# Données (trop volumineuses pour GitHub)
+data/raw/
+data/processed/
+data/tunisia/
+*.zip
+
+# Poids des modèles
+models/**/*.pt
+models/**/*.pth
+*.onnx
+runs/
+
+# Résultats lourds (garder les .md, .csv et les figures clés)
+results/**/predictions/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
