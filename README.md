@@ -140,6 +140,27 @@ L'écart sur le test (−2,9 points de mAP50 pour YOLO11n) est le même que sur 
 
 ![Calibration du seuil](results/yolov8n_threshold_calibration.png)
 
+### 8.5 Figures
+
+**Courbes d'entraînement (YOLOv8n et YOLO11n)**
+
+![Courbes d'entraînement](results/figures/training_curves.png)
+
+**Matrice de confusion normalisée**
+
+![Matrice de confusion](results/figures/yolo11n_test_confusion_matrix_normalized.svg)
+
+**Courbe précision-rappel et F1 en fonction du seuil (YOLO11n, test)**
+
+![Courbe PR](results/figures/yolo11n_test_BoxPR_curve.svg)
+![Courbe F1](results/figures/yolo11n_test_BoxF1_curve.svg)
+
+**Annotations réelles (gauche) et prédictions du modèle (droite)**
+
+| Vérité terrain | Prédictions |
+|---|---|
+| ![Labels](results/figures/yolo11n_test_val_batch0_labels.jpg) | ![Prédictions](results/figures/yolo11n_test_val_batch0_pred.jpg) |
+
 ## 9. Analyse critique
 
 **1. Le modèle est meilleur comme système d'alerte que ne le suggère son rappel par boîte.** Le rappel du feu au niveau des boîtes n'est que de 0,603, mais 93,7 % des images de feu déclenchent une alerte au seuil par défaut. Une image de feu contient en moyenne ~2,5 boîtes, et une seule suffit pour alerter. Les métriques par boîte (mAP, rappel) mesurent la qualité de la localisation ; elles ne suffisent pas pour juger un système d'alerte, qu'il faut aussi évaluer au niveau de l'image.
