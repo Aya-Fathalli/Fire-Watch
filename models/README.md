@@ -1,6 +1,8 @@
 # Modèles
 
-Les poids entraînés (`.pt`) ne sont **pas** versionnés sur GitHub. Ultralytics enregistre chaque entraînement dans `models/<nom_experience>/` :
+**Le modèle final est inclus** : `firewatch_yolov8n.pt` = `best.pt` de l'expérience `yolov8n_dfire_640` (6,5 Mo), utilisé par la démo et `src/predict.py`. Les autres poids ne sont pas versionnés.
+
+Ultralytics enregistre chaque entraînement dans `models/<nom_experience>/` :
 
 ```
 models/yolov8n_dfire_640/

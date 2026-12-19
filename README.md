@@ -4,6 +4,24 @@
 
 **En bref :** un détecteur YOLOv8n fine-tuné sur le dataset D-Fire atteint **mAP50 = 0,736** sur 4 302 images de test jamais vues. Utilisé comme système d'alerte avec un **seuil calibré à 0,15**, il déclenche une alerte sur **96 % des images de feu** pour seulement **4,4 % de fausses alarmes**.
 
+## Démo rapide (tester le modèle en 5 minutes)
+
+Le modèle final (YOLOv8n, 6,5 Mo) est inclus dans le dépôt : `models/firewatch_yolov8n.pt`.
+
+```bash
+git clone https://github.com/Aya-Fathalli/Fire-Watch.git
+cd Fire-Watch
+pip install ultralytics streamlit
+
+# Application web : charger une image ou une vidéo, voir les détections et l'alerte
+streamlit run app/streamlit_app.py
+
+# Ou en ligne de commande, sur une image, un dossier ou une vidéo
+python src/predict.py --source chemin/vers/image.jpg
+```
+
+Fonctionne sur CPU (~100 ms par image). Seuil d'alerte par défaut : **0,15**, la valeur retenue par la calibration.
+
 ---
 
 ## 1. Contexte
@@ -186,7 +204,7 @@ L'écart sur le test (−2,9 points de mAP50 pour YOLO11n) est le même que sur 
 - Ajouter des **exemples négatifs difficiles** (nuages, brouillard, couchers de soleil) pour réduire les fausses alarmes.
 - Constituer un petit **jeu de test d'incendies en Tunisie** pour mesurer la généralisation.
 - Passer à la **vidéo** : confirmer une détection sur plusieurs images consécutives pour réduire encore les fausses alarmes.
-- Finaliser la **démo Streamlit** (`app/streamlit_app.py`).
+- Déployer la démo sur un serveur relié à de vraies caméras.
 
 ## 12. Auteur
 
@@ -233,8 +251,9 @@ python src/evaluate.py --weights models/yolov8n_dfire_640/weights/best.pt --test
 # 5. Calibrer le seuil d'alerte
 python src/calibrate_threshold.py --weights models/yolov8n_dfire_640/weights/best.pt --test-dir <DATA>/test --name yolov8n
 
-# 6. Démo
+# 6. Démo (image ou vidéo) et prédiction en ligne de commande
 streamlit run app/streamlit_app.py
+python src/predict.py --source chemin/vers/image.jpg
 ```
 
 ## 15. Structure du dépôt
@@ -254,11 +273,13 @@ Fire-Watch/
 │   ├── model.py                  # Chargement des modèles
 │   ├── train.py                  # Entraînement
 │   ├── evaluate.py               # Métriques sur le jeu de test
+│   ├── predict.py                # Prédiction sur image / dossier / vidéo
 │   └── calibrate_threshold.py    # Calibration du seuil d'alerte
 ├── app/
-│   └── streamlit_app.py          # Démo
+│   └── streamlit_app.py          # Démo web (image et vidéo)
 ├── models/
-│   └── README.md                 # Expériences et poids (non versionnés)
+│   ├── firewatch_yolov8n.pt      # Modèle final (best.pt de YOLOv8n)
+│   └── README.md                 # Expériences
 ├── results/                      # Métriques (JSON/CSV), figures, analyse
 └── docs/
     └── references.md
@@ -273,7 +294,7 @@ Fire-Watch/
 - [x] Comparaison avec YOLO11n
 - [x] Calibration du seuil d'alerte
 - [x] Analyse critique, limites et perspectives
-- [ ] Démo Streamlit (code prêt, non déployée)
+- [x] Démo Streamlit (image et vidéo) et script de prédiction
 
 ## 17. Références
 

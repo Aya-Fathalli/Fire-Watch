@@ -6,6 +6,7 @@ data/tunisia/
 
 # Poids des modèles
 models/**/*.pt
+!models/firewatch_yolov8n.pt
 models/**/*.pth
 *.onnx
 runs/
