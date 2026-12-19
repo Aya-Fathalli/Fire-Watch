@@ -1,53 +1,69 @@
 # Données
 
-Les données ne sont **pas** versionnées sur GitHub (taille trop importante). Ce fichier explique comment les obtenir et les organiser.
+Les données ne sont **pas** versionnées sur GitHub (environ 2,8 Go). Ce fichier explique comment les obtenir et les organiser.
 
-## 1. Dataset principal : D-Fire
+## 1. Dataset : D-Fire
 
-- **Source** : https://github.com/gaiasd/DFireDataset
-- **Contenu** : 21 527 images, 2 classes (`smoke`, `fire`), annotations YOLO (`class x_center y_center width height`, normalisées entre 0 et 1)
-- **Split officiel** : 17 221 images d'entraînement, 4 306 images de test
-- **Licence** : voir le dépôt officiel — citer l'article des auteurs (voir `docs/references.md`)
+- **Source originale** : https://github.com/gaiasd/DFireDataset (chercheurs de GAIA, *solutions on demand*)
+- **Copie utilisée dans ce projet** : version prête à l'emploi sur Kaggle, référencée dans le README officiel de D-Fire
+  https://www.kaggle.com/datasets/sayedgamal99/smoke-fire-detection-yolo
+- **Licence** : voir le dépôt officiel de D-Fire et la page Kaggle. Le dataset doit être cité via l'article des auteurs (voir `docs/references.md`).
 
-### Téléchargement
+### Caractéristiques
 
-1. Aller sur la page GitHub de D-Fire et suivre le lien *« Training, validation and test sets »*.
-2. Télécharger les archives `train` et `test`.
-3. Les extraire dans `data/raw/` :
+| Caractéristique | Valeur |
+|---|---|
+| Nombre d'images | 21 527 |
+| Classes | `0 = smoke`, `1 = fire` (ordre vérifié visuellement, voir ci-dessous) |
+| Annotations | Boîtes englobantes, format YOLO : `classe x_centre y_centre largeur hauteur`, normalisées entre 0 et 1 |
+| Images négatives | ~46 % des images ne contiennent ni feu ni fumée (souvent des scènes trompeuses : nuages, brouillard, coucher de soleil). Dans la copie Kaggle, elles **n'ont pas de fichier label** |
 
-```
-data/raw/
-├── train/
-│   ├── images/   # *.jpg
-│   └── labels/   # *.txt (format YOLO)
-└── test/
-    ├── images/
-    └── labels/
-```
+### Organisation (copie Kaggle, déjà découpée)
 
-> ⚠️ Vérifier l'ordre des classes dans le README officiel de D-Fire (indices `0` et `1`) et l'adapter dans `src/data_preprocessing.py` (`CLASS_NAMES`) si nécessaire.
-
-## 2. Prétraitement
-
-```bash
-python src/data_preprocessing.py --raw data/raw --out data/processed --val-ratio 0.15
-```
-
-Ce script :
-- crée un **split validation** (15 % de l'entraînement, stratifié selon la présence de feu / fumée / rien) ;
-- vérifie la cohérence images ↔ labels ;
-- génère `data/processed/dfire.yaml`, le fichier de configuration utilisé par Ultralytics.
-
-Structure obtenue :
+| Split | Images | Rôle |
+|---|---|---|
+| train | ~14 126 | Apprentissage |
+| val | 3 099 | Suivi pendant l'entraînement, choix de `best.pt` |
+| test | 4 306 | Évaluation finale uniquement |
 
 ```
-data/processed/
-├── dfire.yaml
+data/
 ├── train/{images,labels}
 ├── val/{images,labels}
 └── test/{images,labels}
 ```
 
-## 3. Jeu complémentaire : images tunisiennes (prévu)
+## 2. Téléchargement (Google Colab ou local)
 
-~100 images d'incendies de forêt en Tunisie, collectées depuis des sources libres de droits, annotées avec Roboflow ou CVAT au format YOLO, et placées dans `data/tunisia/{images,labels}`. Utilisées **uniquement pour le test** de généralisation. Les sources de chaque image seront listées dans `data/tunisia/SOURCES.md`.
+```python
+import kagglehub
+path = kagglehub.dataset_download("sayedgamal99/smoke-fire-detection-yolo")
+DATA = f"{path}/data"
+```
+
+Puis créer le fichier de configuration `data/processed/dfire.yaml` :
+
+```yaml
+path: <chemin DATA ci-dessus>
+train: train/images
+val: val/images
+test: test/images
+names:
+  0: smoke
+  1: fire
+```
+
+Le notebook `notebooks/colab_training.ipynb` fait toutes ces étapes automatiquement.
+
+## 3. Vérifications effectuées
+
+- **Ordre des classes** : le README officiel ne précise pas quel indice correspond à quelle classe. Les boîtes ont été affichées avec leur indice sur plusieurs images, et les statistiques le confirment : dans le jeu de validation, la fumée apparaît dans plus d'images (1 550) mais le feu a plus de boîtes par image (~2,5 contre ~1,1), comme dans le dataset complet.
+- **Cohérence images / labels** : comptage par split.
+
+## 4. Alternative : fichiers officiels
+
+Les archives officielles (lien *« Training, validation and test sets »* du dépôt D-Fire) ne contiennent que train et test. Le script `src/data_preprocessing.py` crée alors un split validation stratifié :
+
+```bash
+python src/data_preprocessing.py --raw data/raw --out data/processed --val-ratio 0.15
+```
