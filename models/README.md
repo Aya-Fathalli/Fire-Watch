@@ -1,6 +1,6 @@
 # Modèles
 
-Les poids entraînés (`.pt`) ne sont **pas** versionnés sur GitHub (taille). Ultralytics enregistre chaque entraînement dans `models/<nom_experience>/` :
+Les poids entraînés (`.pt`) ne sont **pas** versionnés sur GitHub. Ultralytics enregistre chaque entraînement dans `models/<nom_experience>/` :
 
 ```
 models/yolov8n_dfire_640/
@@ -8,18 +8,20 @@ models/yolov8n_dfire_640/
 │   ├── best.pt    # meilleur modèle (mAP validation)
 │   └── last.pt
 ├── results.csv    # métriques par epoch
-└── *.png          # courbes, matrice de confusion
+└── *.png          # courbes, matrices de confusion, exemples de prédictions
 ```
 
-## Expériences prévues
+## Expériences réalisées
 
-| Nom | Modèle | imgsz | Augmentations | Statut |
-|---|---|---|---|---|
-| `yolov8n_dfire_640` | YOLOv8n | 640 | par défaut | à faire |
-| `yolo11n_dfire_640` | YOLO11n | 640 | par défaut | à faire |
-| `yolov8s_dfire_640` | YOLOv8s | 640 | par défaut | à faire |
-| `rtdetr-l_dfire_640` | RT-DETR-L | 640 | par défaut | à faire |
-| `best_dfire_960` | meilleur ci-dessus | 960 | par défaut | à faire |
-| `best_dfire_aug` | meilleur ci-dessus | 640 | brouillard, flou, luminosité | à faire |
+| Nom | Modèle | Epochs | imgsz | batch | Durée (T4) | mAP50 val | Taille |
+|---|---|---|---|---|---|---|---|
+| `test_run` | YOLOv8n | 5 | 640 | 16 | ~12 min | 0,618 | 6,5 Mo |
+| `yolov8n_dfire_640` | YOLOv8n | 25 | 640 | 32 | 1h32 | **0,747** | 6,5 Mo |
+| `yolo11n_dfire_640` | YOLO11n | 15 | 640 | 32 | 55 min | 0,715 | 5,5 Mo |
 
-Les meilleurs poids finaux seront partagés via un lien (Google Drive / Hugging Face) indiqué ici.
+Tous les modèles partent des poids pré-entraînés sur COCO, avec `seed=42` et `patience=15`.
+
+## Expériences abandonnées (manque de temps GPU)
+
+- **RT-DETR-L** : 3 à 4 fois plus lent à entraîner que YOLO nano.
+- **Résolution 960** et **augmentations ciblées supplémentaires** : reportées en perspectives.

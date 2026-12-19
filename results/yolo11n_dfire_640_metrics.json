@@ -1,0 +1,24 @@
+{
+  "weights": "models/yolo11n_dfire_640/weights/best.pt",
+  "split": "test",
+  "mAP50": 0.707,
+  "mAP50-95": 0.392,
+  "precision": 0.715,
+  "recall": 0.639,
+  "f1": 0.675,
+  "per_class": {
+    "smoke": {
+      "precision": 0.743,
+      "recall": 0.712,
+      "mAP50": 0.766,
+      "mAP50-95": 0.449
+    },
+    "fire": {
+      "precision": 0.688,
+      "recall": 0.566,
+      "mAP50": 0.648,
+      "mAP50-95": 0.335
+    }
+  },
+  "note": "4 images ignor\u00e9es par Ultralytics (coordonn\u00e9es hors limites) ; 4302 images \u00e9valu\u00e9es"
+}

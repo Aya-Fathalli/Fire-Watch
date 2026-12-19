@@ -1,0 +1,5 @@
+run,precision,recall,mAP50,mAP50-95
+YOLOv8n - epoch 15,0.679,0.638,0.693,0.384
+YOLOv8n - best,0.746,0.684,0.746,0.432
+YOLO11n - epoch 15,0.72,0.654,0.715,0.407
+YOLO11n - best,0.72,0.654,0.715,0.407
