@@ -1,11 +1,12 @@
 """Évaluation d'un modèle entraîné sur le jeu de test D-Fire.
 
 Calcule :
-- les métriques de détection standards (mAP@50, mAP@50-95, précision, rappel) par classe ;
+- les métriques de détection standards (mAP@50, mAP@50-95, précision, rappel, F1) par classe ;
 - le taux de fausses alarmes au niveau image sur les images négatives (ni feu ni fumée).
+  Une image est négative si son fichier label est absent ou vide (les deux conventions existent).
 
 Usage :
-    python src/evaluate.py --weights models/yolov8n_dfire_640/weights/best.pt
+    python src/evaluate.py --weights models/yolov8n_dfire_640/weights/best.pt --test-dir data/processed/test
 """
 
 import argparse
@@ -14,15 +15,17 @@ from pathlib import Path
 
 from model import load_model
 
+IMG_EXTS = {".jpg", ".jpeg", ".png"}
+
 
 def false_alarm_rate(model, test_dir: Path, conf: float, imgsz: int) -> float:
     """Proportion d'images négatives où le modèle détecte au moins un objet."""
-    negatives = [
-        test_dir / "images" / f"{lbl.stem}.jpg"
-        for lbl in (test_dir / "labels").glob("*.txt")
-        if lbl.stat().st_size == 0
-    ]
-    negatives = [p for p in negatives if p.exists()]
+    images = [p for p in (test_dir / "images").iterdir() if p.suffix.lower() in IMG_EXTS]
+    negatives = []
+    for img in images:
+        lbl = test_dir / "labels" / f"{img.stem}.txt"
+        if not lbl.exists() or lbl.stat().st_size == 0:
+            negatives.append(str(img))
     if not negatives:
         return float("nan")
     alarms = 0
@@ -45,14 +48,17 @@ def main():
     model = load_model(args.weights)
     metrics = model.val(data=args.data, split="test", imgsz=args.imgsz, plots=True)
 
+    p, r = float(metrics.box.mp), float(metrics.box.mr)
     report = {
         "weights": args.weights,
         "mAP50": float(metrics.box.map50),
         "mAP50-95": float(metrics.box.map),
-        "precision": float(metrics.box.mp),
-        "recall": float(metrics.box.mr),
+        "precision": p,
+        "recall": r,
+        "f1": 2 * p * r / (p + r) if p + r else 0.0,
         "per_class_mAP50-95": {
-            model.names[int(c)]: float(m) for c, m in zip(metrics.box.ap_class_index, metrics.box.maps[metrics.box.ap_class_index])
+            model.names[int(c)]: float(m)
+            for c, m in zip(metrics.box.ap_class_index, metrics.box.maps[metrics.box.ap_class_index])
         },
         "false_alarm_rate": false_alarm_rate(model, args.test_dir, args.conf, args.imgsz),
         "alarm_conf_threshold": args.conf,

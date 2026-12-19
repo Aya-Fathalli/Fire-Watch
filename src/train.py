@@ -6,6 +6,7 @@ Usage :
 """
 
 import argparse
+from pathlib import Path
 
 from model import load_model
 
@@ -19,6 +20,7 @@ def main():
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--name", default=None, help="Nom de l'expérience")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--project", default="models", help="Dossier de sortie (ex. un dossier Google Drive)")
     args = parser.parse_args()
 
     model = load_model(args.model)
@@ -29,7 +31,7 @@ def main():
         epochs=args.epochs,
         imgsz=args.imgsz,
         batch=args.batch,
-        project="models",
+        project=str(Path(args.project).resolve()),  # chemin absolu : sinon Ultralytics ajoute runs/detect/
         name=name,
         seed=args.seed,
         patience=15,  # early stopping
